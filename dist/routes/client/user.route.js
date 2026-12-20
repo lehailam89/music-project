@@ -32,13 +32,10 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userRoutes = void 0;
 const express_1 = require("express");
-const passport_1 = __importDefault(require("passport"));
+const google_controller_1 = require("../../controllers/client/google.controller");
 const userController = __importStar(require("../../controllers/client/user.controller"));
 const validate = __importStar(require("../../validates/client/user.validate"));
 const authMiddleware = __importStar(require("../../middlewares/client/auth.middleware"));
@@ -53,17 +50,11 @@ router.get("/password/forgot", userController.forgotPassword);
 router.post("/password/forgot", validate.forgotPasswordPost, userController.forgotPasswordPost);
 router.get("/password/otp", userController.otpPassword);
 router.post("/password/otp", userController.otpPasswordPost);
-router.get("/password/reset", userController.resetPassword);
-router.post("/password/reset", validate.resetPasswordPost, userController.resetPasswordPost);
+router.get("/password/reset", authMiddleware.requireAuth, userController.resetPassword);
+router.post("/password/reset", authMiddleware.requireAuth, validate.resetPasswordPost, userController.resetPasswordPost);
 router.get("/info", authMiddleware.requireAuth, userController.info);
-router.get('/google', passport_1.default.authenticate('google', { scope: ['profile', 'email'] }));
-router.get('/google/callback', passport_1.default.authenticate('google', { failureRedirect: '/user/login' }), (req, res) => {
-    const user = req.user;
-    if (user && user.tokenUser) {
-        res.cookie("tokenUser", user.tokenUser);
-    }
-    res.redirect('/topics');
-});
+router.get("/google", google_controller_1.startGoogle);
+router.get("/google/callback", google_controller_1.finishGoogle);
 router.get("/edit", authMiddleware.requireAuth, userController.edit);
 router.post("/edit", authMiddleware.requireAuth, uploadCloud_middleware_1.uploadSingle, uploadCloud_middleware_1.uploadAvatar, userController.editPost);
 exports.userRoutes = router;

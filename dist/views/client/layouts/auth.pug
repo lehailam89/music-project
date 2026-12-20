@@ -1,0 +1,58 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title #{pageTitle} | HaiLam
+    link(rel="stylesheet" href="/css/auth.css")
+    script(src="/js/auth.js" defer)
+  body
+    - let registering = false
+    block options
+    main.auth
+      a.brand(href="/" aria-label="HaiLam – Trang chủ" title="HaiLam")
+        svg(width="36" height="36" viewBox="0 0 40 40" aria-hidden="true")
+          circle(cx="20" cy="20" r="20" fill="currentColor")
+          path(d="M8 18v4 M14 12v16 M20 8v24 M26 14v12 M32 18v4" stroke="#121212" stroke-width="3.5" stroke-linecap="round")
+      h1
+        block headline
+
+      if error
+        p.error(role="alert")= error
+      form(method="post" action=registering ? "/user/register" : "/user/login")
+        label(for="email") Địa chỉ email
+        input#email(type="email" name="email" value=email placeholder=registering ? "ten@vidu.com" : undefined autocomplete="email" autocapitalize="none" required)
+        button.next.primary(type="button" hidden) Tiếp tục
+
+        fieldset
+          if registering
+            label(for="fullName") Tên hiển thị
+            input#fullName(type="text" name="fullName" value=fullName placeholder="Bạn muốn được gọi là gì?" autocomplete="name" required)
+          label(for="password") Mật khẩu
+          .password
+            input#password(type="password" name="password" autocomplete=registering ? "new-password" : "current-password" minlength=registering ? 8 : undefined placeholder=registering ? "Ít nhất 8 ký tự" : undefined required)
+            button.reveal(type="button" aria-label="Hiện mật khẩu" hidden)
+              svg(width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+                path(d="M2 12Q12 -4 22 12Q12 28 2 12Z")
+                circle(cx="12" cy="12" r="3")
+                path.slash(d="M3 3L21 21")
+          button.primary(type="submit")= registering ? "Đăng ký" : "Đăng nhập"
+          if !registering
+            a.forgot(href="/user/password/forgot") Quên mật khẩu?
+
+      .divider hoặc
+      a.google(href=registering ? "/auth/google?from=register" : "/auth/google")
+        svg(width="20" height="20" viewBox="0 0 24 24" aria-hidden="true")
+          path(fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.74 3.27-8.09Z")
+          path(fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z")
+          path(fill="#fbbc05" d="M5.84 14.1a6.63 6.63 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z")
+          path(fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z")
+        = registering ? "Đăng ký với Google" : "Tiếp tục với Google"
+
+      .switch
+        if registering
+          p Đã có tài khoản HaiLam?
+          a(href="/user/login") Đăng nhập
+        else
+          p Bạn chưa có tài khoản HaiLam?
+          a(href="/user/register") Đăng ký

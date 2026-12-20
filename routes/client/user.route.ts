@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import passport from 'passport';
+import { Router } from "express";
+import { startGoogle, finishGoogle } from "../../controllers/client/google.controller";
 import * as userController from "../../controllers/client/user.controller";
 import * as validate from "../../validates/client/user.validate";
 import * as authMiddleware from "../../middlewares/client/auth.middleware";
@@ -16,19 +16,13 @@ router.get("/password/forgot", userController.forgotPassword);
 router.post("/password/forgot", validate.forgotPasswordPost, userController.forgotPasswordPost);
 router.get("/password/otp", userController.otpPassword);
 router.post("/password/otp", userController.otpPasswordPost);
-router.get("/password/reset", userController.resetPassword);
-router.post("/password/reset", validate.resetPasswordPost ,userController.resetPasswordPost);
+router.get("/password/reset", authMiddleware.requireAuth, userController.resetPassword);
+router.post("/password/reset", authMiddleware.requireAuth, validate.resetPasswordPost, userController.resetPasswordPost);
 router.get("/info", authMiddleware.requireAuth ,userController.info);
 
 // Google OAuth routes
-router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
-router.get('/google/callback', passport.authenticate('google', { failureRedirect: '/user/login' }), (req: Request, res: Response) => {
-    const user = req.user as any;
-    if (user && user.tokenUser) {
-        res.cookie("tokenUser", user.tokenUser);
-    }
-    res.redirect('/topics');
-});
+router.get("/google", startGoogle);
+router.get("/google/callback", finishGoogle);
 
 // Routes for editing user info
 router.get("/edit", authMiddleware.requireAuth, userController.edit);

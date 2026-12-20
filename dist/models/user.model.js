@@ -4,15 +4,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
-const generate_1 = require("../helpers/generate");
+const node_crypto_1 = require("node:crypto");
 const userSchema = new mongoose_1.default.Schema({
     fullName: String,
     email: String,
     password: String,
-    googleId: String,
+    googleId: { type: String, unique: true, sparse: true },
     tokenUser: {
         type: String,
-        default: (0, generate_1.generateRandomString)(30)
+        default: () => (0, node_crypto_1.randomBytes)(32).toString("hex")
     },
     phone: String,
     avatar: String,

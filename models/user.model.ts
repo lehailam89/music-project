@@ -1,15 +1,15 @@
 import mongoose from "mongoose";
-import { generateRandomString } from "../helpers/generate";
+import { randomBytes } from "node:crypto";
 
 const userSchema = new mongoose.Schema(
     {
         fullName: String,
         email: String,
         password: String,
-        googleId: String, // Thêm trường googleId
+        googleId: { type: String, unique: true, sparse: true },
         tokenUser: {
             type: String,
-            default: generateRandomString(30)
+            default: () => randomBytes(32).toString("hex")
         },
         phone: String,
         avatar: String,

@@ -15,21 +15,27 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.infoUser = void 0;
 const user_model_1 = __importDefault(require("../../models/user.model"));
 const infoUser = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    if (req.isAuthenticated()) {
-        const user = yield user_model_1.default.findById(req.user);
-        if (user) {
-            res.locals.user = user;
-        }
+    const tokenUser = req.cookies.tokenUser;
+    if (!tokenUser)
+        return next();
+    if (typeof tokenUser !== "string" || !/^[a-f0-9]{64}$/.test(tokenUser)) {
+        delete req.cookies.tokenUser;
+        res.clearCookie("tokenUser");
+        return next();
     }
-    else if (req.cookies && req.cookies.tokenUser) {
-        const user = yield user_model_1.default.findOne({
-            tokenUser: req.cookies.tokenUser,
-            deleted: false
-        }).select("-password");
-        if (user) {
+    try {
+        const user = yield user_model_1.default.findOne({ tokenUser, deleted: false, status: "active" })
+            .select("-password -tokenUser");
+        if (user)
             res.locals.user = user;
+        else {
+            delete req.cookies.tokenUser;
+            res.clearCookie("tokenUser");
         }
+        next();
     }
-    next();
+    catch (error) {
+        next(error);
+    }
 });
 exports.infoUser = infoUser;

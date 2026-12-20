@@ -1,4 +1,5 @@
 import express, { Express } from 'express';
+import { randomBytes } from 'node:crypto';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -33,15 +34,14 @@ app.set("view engine", "pug");
 
 // Sử dụng session và flash
 app.use(session({
-    secret: 'your_secret_key',
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
     resave: false,
-    saveUninitialized: true
+    saveUninitialized: false
 }));
 app.use(flash());
 
 //passportjs đăng nhập Google
 app.use(passport.initialize());
-app.use(passport.session());
 
 // Sử dụng middleware infoUser
 app.use(infoUser);

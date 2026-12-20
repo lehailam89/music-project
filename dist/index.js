@@ -37,6 +37,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const node_crypto_1 = require("node:crypto");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const database = __importStar(require("./config/database"));
@@ -61,13 +62,12 @@ app.use(express_1.default.static(`${__dirname}/public`));
 app.set("views", `${__dirname}/views`);
 app.set("view engine", "pug");
 app.use((0, express_session_1.default)({
-    secret: 'your_secret_key',
+    secret: process.env.SESSION_SECRET || (0, node_crypto_1.randomBytes)(32).toString("hex"),
     resave: false,
-    saveUninitialized: true
+    saveUninitialized: false
 }));
 app.use((0, express_flash_1.default)());
 app.use(passport_1.default.initialize());
-app.use(passport_1.default.session());
 app.use(user_middleware_1.infoUser);
 app.use("/tinymce", express_1.default.static(path_1.default.join(__dirname, "node_modules", "tinymce")));
 app.locals.prefixAdmin = config_1.systemConfig.prefixAdmin;

@@ -2,21 +2,24 @@ import { Request, Response, NextFunction } from "express";
 import User from "../../models/user.model";
 
 export const infoUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (req.isAuthenticated()) {
-        const user = await User.findById(req.user);
-        if (user) {
-            res.locals.user = user;
-        }
-    } else if (req.cookies && req.cookies.tokenUser) {
-        const user = await User.findOne({
-            tokenUser: req.cookies.tokenUser,
-            deleted: false
-        }).select("-password");
-
-        if (user) {
-            res.locals.user = user;
-        }
+    const tokenUser = req.cookies.tokenUser;
+    if (!tokenUser) return next();
+    if (typeof tokenUser !== "string" || !/^[a-f0-9]{64}$/.test(tokenUser)) {
+        delete req.cookies.tokenUser;
+        res.clearCookie("tokenUser");
+        return next();
     }
 
-    next();
+    try {
+        const user = await User.findOne({ tokenUser, deleted: false, status: "active" })
+            .select("-password -tokenUser");
+        if (user) res.locals.user = user;
+        else {
+            delete req.cookies.tokenUser;
+            res.clearCookie("tokenUser");
+        }
+        next();
+    } catch (error) {
+        next(error);
+    }
 };
