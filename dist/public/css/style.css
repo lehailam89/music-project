@@ -16,11 +16,15 @@ body {
     flex-grow: 1; /* Cho phép main-content chiếm hết không gian còn lại */
 }
 /* Header */
+html {
+    scroll-padding-top: 80px;
+}
 .header {
     background: #000;
     padding: 10px 0;
     color: #fff;
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 999;
 }
 .header-bar {
@@ -117,6 +121,7 @@ body {
     .header-actions .menu-account { padding-left: 12px; }
 }
 @media (max-width: 991px) {
+    html { scroll-padding-top: 136px; }
     .header-bar {
         grid-template-columns: auto minmax(0, 1fr);
         row-gap: 4px;
