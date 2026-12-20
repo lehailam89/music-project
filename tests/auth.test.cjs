@@ -89,7 +89,15 @@ test("Google creates one account, signs in again, loads profile and logs out", a
     const headers = { cookie: cookie(login, "tokenUser") };
     const info = await request("/user/info", { headers });
     assert.equal(info.status, 200);
-    assert.match(await info.text(), /Listener/);
+    const profileHtml = await info.text();
+    assert.match(profileHtml, /<h1>Listener<\/h1>/);
+    assert.match(profileHtml, /href="\/user\/edit#phone"/);
+    const edit = await request("/user/edit", { headers });
+    assert.equal(edit.status, 200);
+    const editHtml = await edit.text();
+    assert.match(editHtml, /id="phone"/);
+    assert.match(editHtml, /form="profile-edit" type="file" name="avatar"/);
+    assert.match(editHtml, /action="\/user\/edit" method="post" enctype="multipart\/form-data"/);
     assert.equal(cookie(await request("/user/logout", { headers }), "tokenUser"), "tokenUser=");
 });
 

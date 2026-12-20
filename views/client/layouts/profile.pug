@@ -1,0 +1,24 @@
+extends default.pug
+
+block styles
+  link(rel="stylesheet" href="/css/profile.css")
+  script(src="/js/profile.js" defer)
+
+block main
+  - const displayName = (user.fullName || "").trim() || (user.email || "").split("@")[0] || "Người nghe"
+  .profile
+    .profile-cover
+      .container
+        .profile-record(aria-hidden="true")
+        .profile-identity
+          .profile-avatar(aria-hidden="true")
+            span= Array.from(displayName)[0].toLocaleUpperCase("vi")
+            img(src=user.avatar || undefined hidden=!user.avatar alt="" referrerpolicy="no-referrer")
+          .profile-summary
+            block summary
+    .container.profile-content
+      if messages && messages.success
+        p.profile-feedback(role="status")= messages.success
+      if messages && messages.error
+        p.profile-feedback.profile-error(role="alert")= messages.error
+      block details

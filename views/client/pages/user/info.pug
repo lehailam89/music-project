@@ -1,40 +1,52 @@
-extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
+extends ../../layouts/profile.pug
 
-block main
-    .container.my-3 
-        .row
-            .col-12
-                +box-head("Thông tin tài khoản")
+block summary
+  p.profile-eyebrow Hồ sơ
+  h1= displayName
+  .profile-actions
+    a.profile-button(href="/user/edit")
+      i.fa-solid.fa-pen(aria-hidden="true")
+      | Chỉnh sửa hồ sơ
+    a.profile-favorites(href="/favorite-songs")
+      i.fa-solid.fa-heart(aria-hidden="true")
+      | #{(user.favoriteMusic || []).length} bài hát yêu thích
 
-        .info-user
-            .card
-                .card-header
-                    h3 Thông tin cá nhân
-                .card-body
-                    .row
-                        .col-md-4
-                            img(src=user.avatar, alt="Avatar", class="img-fluid rounded-circle")
-                        .col-md-8
-                            ul.list-group
-                                li.list-group-item
-                                    strong Họ và tên: 
-                                    | #{user.fullName}
-                                li.list-group-item
-                                    strong Email: 
-                                    | #{user.email}
-                                li.list-group-item
-                                    strong Trạng thái: 
-                                    | #{user.status}
-                                li.list-group-item
-                                    strong Số điện thoại: 
-                                    | #{user.phone}
-                                li.list-group-item
-                                    strong Ngày tạo: 
-                                    | #{user.createdAt.toDateString()}
-                                li.list-group-item
-                                    strong Ngày cập nhật: 
-                                    | #{user.updatedAt.toDateString()}
-                    .row.mt-3
-                        .col-12.text-right
-                            a.btn.btn-primary(href="/user/edit") Chỉnh sửa thông tin
+block details
+  -
+    const formatter = new Intl.DateTimeFormat("vi-VN", {
+      day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh"
+    })
+    const formatDate = value => value && Number.isFinite(new Date(value).getTime())
+      ? formatter.format(new Date(value)) : "Chưa cập nhật"
+  .profile-heading
+    h2 Thông tin tài khoản
+    if user.status === "active"
+      span.profile-status Đang hoạt động
+    else
+      span.profile-status.is-inactive Không hoạt động
+
+  dl.profile-facts
+    div
+      dt
+        i.fa-regular.fa-envelope(aria-hidden="true")
+        | Email
+      dd= user.email || "Chưa cập nhật"
+    div
+      dt
+        i.fa-solid.fa-phone(aria-hidden="true")
+        | Số điện thoại
+      dd
+        if user.phone && user.phone.trim()
+          = user.phone
+        else
+          a(href="/user/edit#phone") Thêm số điện thoại
+    div
+      dt
+        i.fa-regular.fa-calendar(aria-hidden="true")
+        | Ngày tham gia
+      dd= formatDate(user.createdAt)
+    div
+      dt
+        i.fa-regular.fa-clock(aria-hidden="true")
+        | Cập nhật gần nhất
+      dd= formatDate(user.updatedAt)

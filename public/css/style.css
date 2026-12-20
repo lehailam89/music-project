@@ -23,27 +23,70 @@ body {
     position: relative;
     z-index: 999;
 }
-.header .inner-logo img {
-    max-height: 50px;
-    max-width: 100%;
-}
-.header .inner-menu>ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
+.header-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
+    gap: 24px;
 }
-.header .inner-menu>ul>li {
-    margin-left: 20px;
+.header .inner-logo img {
+    display: block;
+    width: 156px;
 }
-.header .inner-menu>ul>li>a {
-    color: #fff;
-    text-decoration: none;
-    font-size: 16px;
+.header .inner-menu {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+    font-size: 14px;
     font-weight: 600;
+}
+.header .inner-menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+    color: inherit;
+    text-decoration: none;
+}
+.header .inner-menu a:hover, .header .inner-menu a:focus-visible {
+    color: #1ed760;
+}
+.header .inner-menu .menu-name {
+    display: block;
+    line-height: 42px;
+    max-width: 124px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (max-width: 1199px) {
+    .header-bar { gap: 16px; }
+    .header .inner-logo img { width: 130px; }
+    .header .inner-menu { gap: 12px; }
+    .header .inner-menu .menu-name { max-width: 94px; }
+}
+@media (max-width: 991px) {
+    .header-bar {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 4px;
+    }
+    .header .inner-menu {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+}
+@media (max-width: 767px) {
+    .header .inner-logo img { width: 104px; }
+    .header .inner-menu { gap: 4px; }
+    .header .menu-shortcut span { display: none; }
+    .header .menu-shortcut { justify-content: center; width: 42px; font-size: 18px; }
+}
+@media (max-width: 399px) {
+    .header-bar { column-gap: 10px; }
+    .header .inner-logo img { width: 82px; }
+    .header .inner-menu { font-size: 13px; }
+    .header .inner-menu .menu-name { max-width: 70px; }
 }
 /* End Header */
 /* Footer */
@@ -751,7 +794,9 @@ body {
 /* End Box-head */
 
 /* Box search */
-.box-search{
+.box-search {
+    position: relative;
+    min-width: 0;
     border: 2px solid transparent;
     padding: 3px;
     border-radius: 30px;     
@@ -764,19 +809,19 @@ body {
 .box-search:hover .form-group button{
     color: #fff;
 }
-.box-search:hover .form-group .form-control{
-    color: #fff;
-}
 .box-search .form-group button{
     background: none;
     border: none;
-    color: #656565;
+    color: #b3b3b3;
     font-size: 20px;
 }
 .box-search .form-group .form-control{
+    min-width: 0;
+    flex: 1;
+    padding-left: 4px;
     background: none;
     border: none;
-    color: #656565;
+    color: #fff;
 }
 .box-search .form-group .form-control:focus {
     outline: none;
@@ -784,20 +829,13 @@ body {
     border: none; /* Thêm thuộc tính này */
 }
 .box-search .form-group .form-control::placeholder {
-    color: #656565;
+    color: #b3b3b3;
 }
 .box-search:focus-within {
     border: 2px solid #fff; /* Thay đổi viền khi input bên trong nhận được focus */
 }
 .box-search:focus-within .form-group button {
     color: #fff; /* Thay đổi màu của nút khi input bên trong nhận được focus */
-}
-.box-search:focus-within .form-group .form-control{
-    color: #fff;
-}
-
-.box-search {
-    position: relative;
 }
 
 .box-search .inner-suggest {
@@ -1035,12 +1073,6 @@ body {
 }
 /* End OTP Password Page */
 
-/* Info User */
-.info-user{
-    color: #fff;
-}
-/* End Info User */
-
 /* Pagination */
 .pagination-container {
     overflow-x: auto;
@@ -1078,100 +1110,3 @@ body {
     color: #fff;
 }
 /* End Pagination */
-
-/* Info User Page */
-.info-user {
-    background: #2c3e50;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    color: #ecf0f1;
-}
-
-.info-user .card {
-    background: #34495e;
-    border: none;
-}
-
-.info-user .card-header {
-    background: #1abc9c;
-    color: #fff;
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-    padding: 15px;
-}
-
-.info-user .card-body {
-    padding: 20px;
-}
-
-.info-user .img-fluid {
-    max-width: 100%;
-    height: auto;
-    border-radius: 50%;
-    margin-bottom: 20px;
-}
-
-.info-user .list-group-item {
-    background: #34495e;
-    border: none;
-    color: #ecf0f1;
-    padding: 10px 15px;
-    margin-bottom: 10px;
-    border-radius: 5px;
-}
-
-.info-user .list-group-item strong {
-    color: #1abc9c;
-}
-/* End Info User Page */
-
-/* Edit User Page */
-.edit-user-container {
-    background: #2c3e50;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    color: #ecf0f1;
-}
-
-.edit-user-container h1 {
-    color: #1abc9c;
-    margin-bottom: 20px;
-}
-
-.edit-user-container .form-group label {
-    color: #ecf0f1;
-}
-
-.edit-user-container .form-control {
-    background: #34495e;
-    border: none;
-    color: #ecf0f1;
-}
-
-.edit-user-container .form-control:focus {
-    background: #34495e;
-    border: 1px solid #1abc9c;
-    color: #ecf0f1;
-}
-
-.edit-user-container .form-control-file {
-    background: #34495e;
-    border: none;
-    color: #ecf0f1;
-}
-
-.edit-user-container .btn-primary {
-    background: #1abc9c;
-    border: none;
-}
-
-.edit-user-container .btn-primary:hover {
-    background: #16a085;
-}
-
-.edit-user-container img {
-    border: 2px solid #1abc9c;
-}
-/* End Edit User Page */

@@ -1,76 +1,27 @@
-extends ../../layouts/default.pug
-include ../../mixins/alert.pug
+extends ../../layouts/profile.pug
 
-block main
-  +alert-error(5000)
-  +alert-success(5000)
-  .container.my-5
-    .row.justify-content-center
-      .col-8
-        .edit-user-container
-          h1(class="text-center") Chỉnh sửa thông tin cá nhân
-          form(
-            action="/user/edit"
-            method="POST"
-            enctype="multipart/form-data"
-          )
-            div(class="form-group")
-              label(for="fullName") Họ và tên
-              input(
-                type="text"
-                class="form-control"
-                id="fullName"
-                name="fullName"
-                required
-                value=user.fullName
-              )
-            div(class="form-group")
-              label(for="email") Email
-              input(
-                type="email"
-                class="form-control"
-                id="email"
-                name="email"
-                required
-                value=user.email
-              )
-            div(class="form-group")
-              label(for="phone") Số điện thoại
-              input(
-                type="text"
-                class="form-control"
-                id="phone"
-                name="phone"
-                value=user.phone
-              )
-            div(class="form-group")
-              label(for="avatar") Avatar
-              input(
-                type="file"
-                class="form-control-file"
-                id="avatar"
-                name="avatar"
-                accept="image/*"
-                onchange="previewAvatar(event)"
-              )
-              img#avatarPreview(
-                src=user.avatar
-                alt="Avatar"
-                class="img-fluid rounded-circle mt-2"
-                style="width: 150px; height: 150px;"
-              )
-            div(class="form-group")
-              button(
-                type="submit"
-                class="btn btn-primary btn-block"
-              ) Cập nhật
+block summary
+  a.profile-back(href="/user/info")
+    i.fa-solid.fa-arrow-left(aria-hidden="true")
+    | Hồ sơ
+  h1.profile-edit-title Chỉnh sửa hồ sơ
+  .profile-actions
+    input#avatar.sr-only(form="profile-edit" type="file" name="avatar" accept="image/*")
+    label.profile-button(for="avatar")
+      i.fa-solid.fa-camera(aria-hidden="true")
+      | Đổi ảnh đại diện
+    span.profile-file(role="status")
 
-  script.
-    function previewAvatar(event) {
-      const reader = new FileReader();
-      reader.onload = function() {
-        const output = document.getElementById('avatarPreview');
-        output.src = reader.result;
-      }
-      reader.readAsDataURL(event.target.files[0]);
-    }
+block details
+  h2 Thông tin cá nhân
+  form#profile-edit(action="/user/edit" method="post" enctype="multipart/form-data")
+    .profile-fields
+      label Họ và tên
+        input(type="text" name="fullName" required autocomplete="name" value=user.fullName)
+      label Số điện thoại
+        input#phone(type="tel" name="phone" autocomplete="tel" value=user.phone placeholder="Thêm số điện thoại")
+      label Email
+        input(type="email" name="email" required autocomplete="email" value=user.email)
+    .profile-actions
+      button.profile-button(type="submit") Lưu thay đổi
+      a.profile-cancel(href="/user/info") Hủy
