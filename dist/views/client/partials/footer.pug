@@ -1,2 +1,42 @@
-footer.footer 
-    | Copyright 2024 HaiLam
+footer.footer
+  .container
+    .footer-main
+      .footer-brand
+        .footer-logo
+          svg(width="38" height="38" viewBox="0 0 40 40" aria-hidden="true")
+            circle(cx="20" cy="20" r="20" fill="#1ed760")
+            path(d="M8 18v4 M14 12v16 M20 8v24 M26 14v12 M32 18v4" stroke="#101010" stroke-width="3.5" stroke-linecap="round")
+          | HaiLam
+        p Âm nhạc theo cách của bạn.
+
+      nav.footer-links(aria-label="Khám phá")
+        h2 Khám phá
+        a(href="/") Trang chủ
+        a(href="/topics") Chủ đề nhạc
+        a(href="#song-search") Tìm bài hát
+
+      nav.footer-links(aria-label="Tài khoản")
+        h2 Tài khoản
+        if user
+          a(href="/user/info") Hồ sơ của tôi
+          a(href="/user/edit") Chỉnh sửa hồ sơ
+          a(href="/user/logout") Đăng xuất
+        else
+          a(href="/user/login") Đăng nhập
+          a(href="/user/register") Đăng ký
+          a(href="/user/password/forgot") Quên mật khẩu?
+
+      .footer-actions
+        - const favoritesLabel = user ? "Bài hát yêu thích" : "Đăng nhập để xem bài hát yêu thích"
+        a(href=user ? "/favorite-songs" : "/user/login" aria-label=favoritesLabel title=favoritesLabel)
+          i.fa-regular.fa-heart(aria-hidden="true")
+        a(href="https://github.com/lehailam89" target="_blank" rel="noopener noreferrer" aria-label="GitHub của HaiLam" title="GitHub của HaiLam")
+          i.fa-brands.fa-github(aria-hidden="true")
+        a(href="#top" aria-label="Về đầu trang" title="Về đầu trang")
+          i.fa-solid.fa-arrow-up(aria-hidden="true")
+
+    .footer-bottom
+      span
+        i.fa-solid.fa-globe.mr-2(aria-hidden="true")
+        | Tiếng Việt
+      span © #{new Date().getFullYear()} HaiLam
