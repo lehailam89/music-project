@@ -5,6 +5,35 @@ if (menuAvatar) {
   if (menuAvatar.complete && !menuAvatar.naturalWidth) menuAvatar.remove();
 }
 
+const backToTop = document.querySelector(".back-to-top");
+if (backToTop) {
+  const page = document.scrollingElement || document.documentElement;
+  const updateProgress = () => {
+    const distance = page.scrollHeight - page.clientHeight;
+    backToTop.hidden = distance <= 0;
+    if (distance <= 0) return;
+
+    const fraction = Math.min(1, Math.max(0, page.scrollTop / distance));
+    backToTop.style.setProperty("--progress", `${fraction * 100}%`);
+  };
+
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress);
+  window.addEventListener("pageshow", updateProgress);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(updateProgress).observe(document.body);
+  }
+  updateProgress();
+
+  backToTop.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+    document.querySelector(".header .inner-logo")?.focus({ preventScroll: true });
+  });
+}
+
 // Aplayer
 const aplayer = document.querySelector('#aplayer');
 if (aplayer) {
