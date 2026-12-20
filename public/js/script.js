@@ -1,3 +1,10 @@
+// Keep the account initial visible when the avatar URL is unavailable.
+const menuAvatar = document.querySelector(".menu-avatar img");
+if (menuAvatar) {
+  menuAvatar.addEventListener("error", () => menuAvatar.remove());
+  if (menuAvatar.complete && !menuAvatar.naturalWidth) menuAvatar.remove();
+}
+
 // Aplayer
 const aplayer = document.querySelector('#aplayer');
 if (aplayer) {

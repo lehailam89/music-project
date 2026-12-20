@@ -33,16 +33,17 @@ body {
     display: block;
     width: 156px;
 }
-.header .inner-menu {
+.header-actions, .header .inner-menu {
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
+}
+.header-actions {
     white-space: nowrap;
     font-size: 14px;
     font-weight: 600;
 }
-.header .inner-menu a {
+.header-actions a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -50,43 +51,98 @@ body {
     color: inherit;
     text-decoration: none;
 }
-.header .inner-menu a:hover, .header .inner-menu a:focus-visible {
+.header-actions .menu-logout {
+    color: #b3b3b3;
+}
+.header-actions a:hover, .header-actions a:focus-visible {
     color: #1ed760;
 }
-.header .inner-menu .menu-name {
-    display: block;
-    line-height: 42px;
-    max-width: 124px;
+.header-actions .menu-account {
+    position: relative;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: 18px;
+}
+.menu-account::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 30px;
+    width: 1px;
+    background: #414141;
+}
+.menu-account-name {
+    max-width: 100px;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 12px;
+    line-height: 15px;
+}
+.menu-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 3px solid #1f1f1f;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f573a0;
+    color: #111;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+.menu-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #1f1f1f;
+}
+.menu-account:hover .menu-avatar, .menu-account:focus-visible .menu-avatar {
+    border-color: #1ed760;
+}
+.menu-account:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 @media (max-width: 1199px) {
     .header-bar { gap: 16px; }
     .header .inner-logo img { width: 130px; }
-    .header .inner-menu { gap: 12px; }
-    .header .inner-menu .menu-name { max-width: 94px; }
+    .header-actions, .header .inner-menu { gap: 12px; }
+    .header-actions .menu-account { padding-left: 12px; }
 }
 @media (max-width: 991px) {
     .header-bar {
         grid-template-columns: auto minmax(0, 1fr);
         row-gap: 4px;
     }
-    .header .inner-menu {
+    .header-actions {
         grid-column: 1 / -1;
+    }
+    .header .inner-menu {
+        flex: 1;
         justify-content: space-between;
     }
 }
 @media (max-width: 767px) {
     .header .inner-logo img { width: 104px; }
     .header .inner-menu { gap: 4px; }
+    .menu-account-name { max-width: 76px; }
+    .menu-logout i { display: none; }
     .header .menu-shortcut span { display: none; }
     .header .menu-shortcut { justify-content: center; width: 42px; font-size: 18px; }
 }
 @media (max-width: 399px) {
     .header-bar { column-gap: 10px; }
     .header .inner-logo img { width: 82px; }
-    .header .inner-menu { font-size: 13px; }
-    .header .inner-menu .menu-name { max-width: 70px; }
+    .header-actions { gap: 8px; font-size: 13px; }
+    .header-actions .menu-account { padding-left: 8px; }
+    .menu-account-name { max-width: 60px; }
 }
 /* End Header */
 /* Footer */

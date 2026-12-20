@@ -15,19 +15,29 @@ header.header
         )
       .inner-suggest
         .inner-list
-    nav.inner-menu(aria-label="Điều hướng chính")
-      a.menu-shortcut(href="/" aria-label="Trang chủ")
-        i.fa-solid.fa-house(aria-hidden="true")
-        span Trang chủ
-      a.menu-shortcut(href="/topics" aria-label="Chủ đề")
-        i.fa-solid.fa-music(aria-hidden="true")
-        span Chủ đề
-      a.menu-shortcut(href="/favorite-songs" aria-label="Bài hát yêu thích")
-        i.fa-solid.fa-heart(aria-hidden="true")
-        span Bài hát yêu thích
+    .header-actions
+      nav.inner-menu(aria-label="Điều hướng chính")
+        a.menu-shortcut(href="/" aria-label="Trang chủ")
+          i.fa-solid.fa-house(aria-hidden="true")
+          span Trang chủ
+        a.menu-shortcut(href="/topics" aria-label="Chủ đề")
+          i.fa-solid.fa-music(aria-hidden="true")
+          span Chủ đề
+        a.menu-shortcut(href="/favorite-songs" aria-label="Bài hát yêu thích")
+          i.fa-solid.fa-heart(aria-hidden="true")
+          span Bài hát yêu thích
+        if user
+          a.menu-logout(href="/user/logout")
+            i.fa-solid.fa-arrow-right-from-bracket(aria-hidden="true")
+            span Đăng xuất
+        else
+          a(href="/user/register") Đăng ký
+          a(href="/user/login") Đăng nhập
       if user
-        a.menu-name(href="/user/info" title=user.fullName)= user.fullName || "Hồ sơ"
-        a(href="/user/logout") Đăng xuất
-      else
-        a(href="/user/register") Đăng ký
-        a(href="/user/login") Đăng nhập
+        - const accountName = (user.fullName || "").trim() || (user.email || "").split("@")[0] || "Người nghe"
+        a.menu-account(href="/user/info" title=accountName aria-label="Hồ sơ của " + accountName)
+          span.menu-avatar(aria-hidden="true")
+            = Array.from(accountName)[0].toLocaleUpperCase("vi")
+            if user.avatar
+              img(src=user.avatar alt="" referrerpolicy="no-referrer")
+          span.menu-account-name= accountName
