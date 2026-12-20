@@ -1,0 +1,35 @@
+extends ../../layouts/default.pug
+include ../../mixins/profile.pug
+
+block main
+  .person-page
+    +profileHeader
+    if error
+      .alert.alert-danger(role="alert")= error
+    form.person-panel(action=`${base}/edit/${profile._id}?_method=PATCH` method="post" enctype="multipart/form-data")
+      .person-summary
+        +profileAvatar(profile, true)
+        label.person-photo-button
+          span Chọn ảnh mới
+          input.sr-only#avatar(type="file" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint")
+        small#photo-hint.text-muted JPG, PNG hoặc WebP · Tối đa 5 MB
+        small.text-danger(data-photo-error role="alert")
+      .person-body
+        .form-group
+          label(for="fullName")= isUser ? "Họ và tên" : "Tên ca sĩ"
+          input#fullName.form-control(name="fullName" value=profile.fullName required maxlength="100")
+        if isUser
+          .form-group
+            label(for="email") Email
+            input#email.form-control(name="email" type="email" value=profile.email required maxlength="254")
+          .form-group
+            label(for="phone") Số điện thoại
+            input#phone.form-control(name="phone" type="tel" value=profile.phone placeholder="Chưa cập nhật" maxlength="25")
+        .form-group
+          label(for="status") Trạng thái
+          select#status.form-control(name="status" required)
+            option(value="active" selected=profile.status === "active") Hoạt động
+            option(value="inactive" selected=profile.status !== "active") Dừng hoạt động
+        .person-actions
+          a.btn.btn-light(href=`${base}/detail/${profile._id}`) Hủy
+          button.btn.person-primary(type="submit") Lưu thay đổi

@@ -110,3 +110,172 @@
     background: #3ADF74;
 }
 /* End Sider */
+
+/* Profiles in singer and listener management */
+.person-table {
+  margin: 1rem 0 0;
+}
+.person-table td, .person-table th {
+  vertical-align: middle;
+  padding: .65rem .75rem;
+  overflow-wrap: anywhere;
+}
+.person-table th {
+  background: #f6f8f7;
+  white-space: nowrap;
+}
+.person-link, .person-avatar, .person-status {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  font-weight: 600;
+}
+.person-link {
+  color: #202624;
+  gap: .85rem;
+}
+.person-link:hover, .person-back:hover {
+  color: #08743d;
+}
+.person-avatar {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #d7f6e3;
+  color: #136339;
+  overflow: hidden;
+}
+.person-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: inherit;
+}
+.person-status {
+  gap: .45rem;
+  border-radius: 2rem;
+  padding: .28rem .7rem;
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.person-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.person-status.is-active {
+  color: #086138;
+  background: #e1f8eb;
+}
+.person-status.is-inactive {
+  color: #923535;
+  background: #fcebea;
+}
+.person-page {
+  max-width: 960px;
+  margin: 2rem auto;
+}
+.person-back {
+  color: #52645b;
+  font-size: .93rem;
+}
+.person-page h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: .65rem 0 1.5rem;
+}
+.person-panel {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  border: 1px solid #dee5e1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px #153c240c;
+}
+.person-summary {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  background: linear-gradient(#e7f8ee, #f6f9f7);
+  overflow-wrap: anywhere;
+}
+.person-summary .person-avatar {
+  display: flex;
+  margin: 0 auto 1.25rem;
+  width: 128px;
+  height: 128px;
+  font-size: 3rem;
+  box-shadow: 0 0 0 4px white, 0 5px 16px #082c1726;
+}
+.person-panel h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.person-body {
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.person-body label, .person-photo-button {
+  font-weight: 600;
+}
+.person-photo-button {
+  cursor: pointer;
+  padding: .5rem 1rem;
+  border: 1px solid #abc3b5;
+  border-radius: 2rem;
+  background: white;
+}
+.person-photo-button:hover, .person-photo-button:focus-within {
+  box-shadow: 0 0 0 3px #13964a55;
+}
+.person-summary small {
+  display: block;
+}
+.person-facts {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  row-gap: 1rem;
+  margin: 1.5rem 0;
+}
+.person-facts dt {
+  color: #58655e;
+  font-weight: 400;
+}
+.person-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.person-actions {
+  border-top: 1px solid #e1e8e4;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  justify-content: flex-end;
+}
+.person-actions .btn {
+  font-weight: 600;
+  padding: .55rem 1.25rem;
+  border-radius: 2rem;
+}
+.person-primary {
+  background: #1ed760;
+  color: #0b2213;
+}
+.person-primary:hover {
+  background: #1ac657;
+}
+@media (max-width: 880px) {
+  .person-panel, .person-facts { grid-template-columns: minmax(0, 1fr); }
+  .person-summary { padding: 1.5rem 1rem; }
+  .person-facts { row-gap: .2rem; }
+  .person-facts dd { margin-bottom: .75rem; }
+}

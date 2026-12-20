@@ -1,0 +1,20 @@
+mixin profileAvatar(person, preview)
+  - const name = (person.fullName || person.email || "").trim()
+  - const avatar = (person.avatar || "").replace(/^http:\/\/res\.cloudinary\.com\//, "https://res.cloudinary.com/")
+  span.person-avatar(aria-hidden="true")
+    = (Array.from(name)[0] || "?").toLocaleUpperCase("vi")
+    if avatar || preview
+      img(src=avatar || undefined alt="" referrerpolicy="no-referrer" hidden=!avatar data-person-photo)
+
+mixin profileStatus(status)
+  - const active = status === "active"
+  span.person-status(class=active ? "is-active" : "is-inactive")= active ? "Hoạt động" : "Dừng hoạt động"
+
+mixin profileName(person, section)
+  a.person-link(href=`/${prefixAdmin}/${section}/detail/${person.id}`)
+    +profileAvatar(person)
+    span= person.fullName || "Chưa có tên"
+
+mixin profileHeader
+  a.person-back(href=base) ← Danh sách #{isUser ? "người dùng" : "ca sĩ"}
+  h1= pageTitle

@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import Singer from "../../models/singer.model";
 import { systemConfig } from "../../config/config";
+import { profilePages } from "./profile.controller";
+
+export const { detail, edit, editPatch } = profilePages("singers");
 
 //[GET] /admin/singers/
 export const index = async (req: Request, res: Response) => {

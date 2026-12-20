@@ -11,10 +11,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createPost = exports.create = exports.index = void 0;
+exports.createPost = exports.create = exports.index = exports.editPatch = exports.edit = exports.detail = void 0;
 const singer_model_1 = __importDefault(require("../../models/singer.model"));
 const config_1 = require("../../config/config");
+const profile_controller_1 = require("./profile.controller");
+_a = (0, profile_controller_1.profilePages)("singers"), exports.detail = _a.detail, exports.edit = _a.edit, exports.editPatch = _a.editPatch;
 const index = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const singers = yield singer_model_1.default.find({
         deleted: false

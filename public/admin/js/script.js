@@ -30,6 +30,36 @@ if(uploadImage) {
 }
 // End Upload Image
 
+// Keep the initial visible when a profile photo is missing or unavailable.
+document.querySelectorAll("[data-person-photo]").forEach(photo => {
+  photo.addEventListener("error", () => { photo.hidden = true; });
+  photo.addEventListener("load", () => { photo.hidden = false; });
+  if (photo.complete && !photo.naturalWidth) photo.hidden = true;
+});
+
+const avatarInput = document.querySelector(".person-panel input[name=avatar]");
+if (avatarInput) {
+  const photo = avatarInput.form.querySelector("[data-person-photo]");
+  const error = avatarInput.form.querySelector("[data-photo-error]");
+  const original = photo.getAttribute("src");
+  let preview;
+  avatarInput.addEventListener("change", () => {
+    if (preview) URL.revokeObjectURL(preview);
+    const file = avatarInput.files[0];
+    error.textContent = "";
+    if (file && (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      avatarInput.value = "";
+      error.textContent = "Ảnh chưa hợp lệ. Vui lòng chọn lại.";
+    }
+    preview = avatarInput.files[0] && URL.createObjectURL(file);
+    if (preview || original) photo.src = preview || original;
+    else {
+      photo.removeAttribute("src");
+      photo.hidden = true;
+    }
+  });
+}
+
 //Upload Audio
 const uploadAudio = document.querySelector("[upload-audio]");
 if(uploadAudio) {

@@ -1,0 +1,30 @@
+extends ../../layouts/default.pug
+include ../../mixins/profile.pug
+include ../../mixins/alert.pug
+
+block main
+  +alert-success(5000)
+  - const date = value => value ? new Date(value).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }) : "Chưa cập nhật"
+  .person-page
+    +profileHeader
+    .person-panel
+      .person-summary
+        +profileAvatar(profile)
+        h2= profile.fullName || "Chưa có tên"
+        +profileStatus(profile.status)
+      .person-body
+        h2 Thông tin #{isUser ? "tài khoản" : "ca sĩ"}
+        dl.person-facts
+          if isUser
+            dt Email
+            dd= profile.email || "Chưa cập nhật"
+            dt Số điện thoại
+            dd= profile.phone || "Chưa cập nhật"
+          dt= isUser ? "Bài hát yêu thích" : "Số bài hát"
+          dd= songCount
+          dt Ngày tạo
+          dd= date(profile.createdAt)
+          dt Cập nhật gần nhất
+          dd= date(profile.updatedAt)
+        .person-actions
+          a.btn.person-primary(href=`${base}/edit/${profile._id}`) Chỉnh sửa

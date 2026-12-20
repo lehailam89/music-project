@@ -32,15 +32,14 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userRoutes = void 0;
 const express_1 = require("express");
-const multer_1 = __importDefault(require("multer"));
+const avatar_middleware_1 = require("../../middlewares/admin/avatar.middleware");
 const router = (0, express_1.Router)();
 const controller = __importStar(require("../../controllers/admin/user.controller"));
-const upload = (0, multer_1.default)();
 router.get("/", controller.index);
+router.get("/detail/:id", controller.detail);
+router.get("/edit/:id", controller.edit);
+router.patch("/edit/:id", avatar_middleware_1.parseAvatar, controller.editPatch);
 exports.userRoutes = router;
