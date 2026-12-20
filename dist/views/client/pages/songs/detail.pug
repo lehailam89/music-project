@@ -1,45 +1,83 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet" href="/css/song.css" data-page-style)
+
 block main
-  .singer-detail
-    .container.my-3
-      .row
-        .col-12
-          div(class="detail-head")
-            img(src=song.avatar, alt=song.title)
-            div(class="detail-title_one")
-              .inner-title #{song.title}
-              div(class="inner-action inner-singer")
-                <i class="fa-solid fa-microphone-lines"></i> #{singer.fullName}
-          .inner-actions
-            div(class="inner-action inner-time")
-              <i class="fa-regular fa-clock"></i> 20/10/2024         
-            div(class="inner-action inner-topic")
-              <i class="fa-solid fa-music"></i> #{topic.title}
-            div(class="inner-action inner-listen")
-              <i class="fa-solid fa-headphones"></i>
-              span #{song.listen} lượt nghe
-            div(class="inner-action inner-like" button-like=song.id)
-              <i class="fa-regular fa-thumbs-up"></i> 
-              span #{song.like} thích
-            div(class=("inner-action inner-heart " + (song.isFavoriteSong ? "active" : "")) button-favorite=song.id)
-              <i class="fa-regular fa-heart"></i> Bài hát yêu thích
-          .inner-play
-            .inner-avatar
-              img(src=song.avatar)
-            .inner-audio
-              //- audio(controls)
-              //-   source(src="https://backend.daca.vn/assets/audios/cat-doi-noi-sau.mp3")
-              div(
-                id="aplayer"
-                data-song=song
-                data-singer=singer
-              )
-          .inner-desc
-            .inner-label Mô tả
-            .inner-text
-              | !{song.description}
-          .inner-desc
-            .inner-label Lời bài hát
-            .inner-text
-              | !{song.lyrics}
+  - const track = tracks[0]
+  article.song-page(data-tracks=tracks)
+    .song-hero
+      if track.cover
+        img.song-backdrop(src=track.cover alt="" referrerpolicy="no-referrer")
+      .container.song-heading
+        .song-artwork
+          if track.cover
+            img(src=track.cover alt=track.title referrerpolicy="no-referrer")
+          else
+            i.fa-solid.fa-music(aria-hidden="true")
+        .song-summary
+          span.song-kind Bài hát
+          h1(class=track.title.length > 24 ? "long-title" : "")= track.title
+          .song-meta
+            strong
+              if artistPhoto
+                img(src=artistPhoto alt="" referrerpolicy="no-referrer")
+              = track.artist
+            if topic
+              a(href="/songs/" + topic.slug)= topic.title
+            span.song-length(hidden)
+            span(data-listens=track.id) #{listens.toLocaleString("vi-VN")} lượt nghe
+
+    .container.song-content
+      .song-controls
+        button.song-primary(type="button" data-play=track.id aria-label="Phát" title="Phát")
+          i.fa-solid.fa-play(aria-hidden="true")
+        button.song-save(type="button" button-favorite=track.id aria-label="Thêm vào yêu thích" title="Thêm vào yêu thích")
+          i.fa-solid.fa-circle-plus(aria-hidden="true")
+        button.song-like(type="button" button-like=track.id aria-pressed="false" title="Thích bài hát")
+          i.fa-regular.fa-thumbs-up(aria-hidden="true")
+          span #{likes} thích
+        button(type="button" data-share aria-label="Sao chép liên kết" title="Sao chép liên kết")
+          i.fa-solid.fa-arrow-up-from-bracket(aria-hidden="true")
+
+      .song-columns
+        .song-body
+          if lyrics.length
+            section.song-lyrics#lyrics
+              h2 Lời bài hát
+              div(class=lyrics.length > 10 ? "lyrics-lines collapsed-lines" : "lyrics-lines")
+                each line in lyrics
+                  p(data-time=line.time)= line.text
+              if lyrics.length > 10
+                button(type="button" data-expand aria-expanded="false") Xem thêm
+          if description
+            section.song-description
+              h2 Giới thiệu
+              p= description
+          if tracks.length > 1
+            section.song-related
+              h2 Gợi ý cho bạn
+              p Dựa trên bài hát này
+              each item, index in tracks.slice(1)
+                .related-track
+                  button(type="button" data-play=item.id aria-label="Phát " + item.title title="Phát " + item.title)
+                    span= index + 1
+                    i.fa-solid.fa-play(aria-hidden="true")
+                  a(href=item.url)
+                    if item.cover
+                      img(src=item.cover alt="" loading="lazy")
+                    span
+                      strong= item.title
+                      small= item.artist
+                  button(type="button" button-favorite=item.id aria-label="Thêm vào yêu thích" title="Thêm vào yêu thích")
+                    i.fa-solid.fa-circle-plus(aria-hidden="true")
+          if !lyrics.length && !description && tracks.length === 1
+            p Lời bài hát chưa được cập nhật.
+        aside.song-artist
+          if artistPhoto
+            img(src=artistPhoto alt="" referrerpolicy="no-referrer")
+          else
+            i.fa-solid.fa-user(aria-hidden="true")
+          div
+            span Nghệ sĩ
+            strong= track.artist

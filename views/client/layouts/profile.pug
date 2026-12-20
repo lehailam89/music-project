@@ -1,8 +1,7 @@
 extends default.pug
 
 block styles
-  link(rel="stylesheet" href="/css/profile.css")
-  script(src="/js/profile.js" defer)
+  link(rel="stylesheet" href="/css/profile.css" data-page-style)
 
 block main
   - const displayName = (user.fullName || "").trim() || (user.email || "").split("@")[0] || "Người nghe"

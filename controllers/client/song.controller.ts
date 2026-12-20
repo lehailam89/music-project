@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import Topic from '../../models/topic.model';
 import Song from '../../models/songs.model';
@@ -57,46 +57,67 @@ export const list = async (req: Request, res: Response): Promise<void> => {
     });
 }
 
+const mediaUrl = (url?: string | null) =>
+    (url || "").replace(/^http:\/\/res\.cloudinary\.com\//, "https://res.cloudinary.com/");
+
+function plainText(value = "") {
+    return value.replace(/<br\s*\/?>|<\/(?:div|p)>/gi, "\n")
+        .replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
+}
+
 // [GET] /songs/detail/:slugSong
-export const detail = async (req: Request, res: Response): Promise<void>  => {
-    const slugSong: string = req.params.slugSong;
-    const song = await Song.findOne({
-      slug: slugSong,
-      status: "active",
-      deleted: false
-    });
-    if (!song) {
-        res.status(404).send('Song not found');
-        return;
+export const detail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const active = { status: "active", deleted: false };
+        const song = await Song.findOne({ ...active, slug: req.params.slugSong }).lean();
+        if (!song) {
+            res.status(404).send("Không tìm thấy bài hát.");
+            return;
+        }
+        const [topic, related] = await Promise.all([
+            mongoose.isObjectIdOrHexString(song.topicId)
+                ? Topic.findOne({ ...active, _id: song.topicId }).select("title slug").lean()
+                : null,
+            Song.find({ ...active, _id: { $ne: song._id }, audio: { $type: "string", $ne: "" } })
+                .select("title avatar audio slug singerId topicId lyrics")
+                .sort({ listen: -1, _id: -1 }).limit(8).lean()
+        ]);
+        related.sort((a, b) => Number(b.topicId === song.topicId) - Number(a.topicId === song.topicId));
+        const songs = [song, ...related];
+        const ids = songs.map(item => item.singerId).filter(mongoose.isObjectIdOrHexString);
+        const singers = await Singer.find({ ...active, _id: { $in: ids } }).select("fullName avatar").lean();
+        const byId = new Map(singers.map(item => [String(item._id), item]));
+        const favorites = new Set(res.locals.user?.favoriteMusic?.map(String) || []);
+        const tracks = songs.map(item => ({
+            id: String(item._id),
+            title: item.title,
+            url: "/songs/detail/" + item.slug,
+            artist: byId.get(String(item.singerId))?.fullName || "Nghệ sĩ chưa cập nhật",
+            cover: mediaUrl(item.avatar),
+            audio: mediaUrl(item.audio),
+            hasLyrics: !!item.lyrics?.trim(),
+            favorite: favorites.has(String(item._id))
+        }));
+        const lyrics = plainText(song.lyrics || "").split(/\r?\n/).map(line => {
+            const stamp = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]/);
+            return {
+                time: stamp ? Number(stamp[1]) * 60 + Number(stamp[2]) : null,
+                text: line.replace(/^(?:\[[^\]]+\])+\s*/, "").trim()
+            };
+        }).filter(line => line.text);
+
+        res.render("client/pages/songs/detail", {
+            pageTitle: tracks[0].title + " • " + tracks[0].artist,
+            tracks, topic, lyrics,
+            artistPhoto: mediaUrl(byId.get(String(song.singerId))?.avatar),
+            description: plainText(song.description || ""),
+            listens: song.listen || 0,
+            likes: song.like || 0
+        });
+    } catch (error) {
+        next(error);
     }
-
-    const singer = await Singer.findOne({
-      _id: song.singerId,
-      status: "active",
-      deleted: false
-    }).select("fullName");
-    const topic = await Topic.findOne({
-      _id: song.topicId,
-      status: "active",
-      deleted: false
-    }).select("title");
-
-    const userId = req.cookies.tokenUser;
-    const user = await User.findOne({ tokenUser: userId });
-
-    if (user && user.favoriteMusic.includes(song._id)) {
-        (song as any).isFavoriteSong = true;
-    } else {
-        (song as any).isFavoriteSong = false;
-    }
-
-    res.render("client/pages/songs/detail", {
-      pageTitle: "Chi tiết bài hát",
-      song,
-      singer,
-      topic
-    })
-  }
+};
 
 // [PATCH] /songs/like/:typeLike/:idSong
 export const like = async (req: Request, res: Response) => {

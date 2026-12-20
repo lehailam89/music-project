@@ -1,0 +1,39 @@
+mixin playerControl(action, icon, label)
+  button(type="button" data-control=action aria-label=label title=label)&attributes(attributes)
+    i(class="fa-solid fa-" + icon aria-hidden="true")
+
+aside.music-player(aria-label="Trình phát nhạc" hidden)
+  audio(preload="metadata")
+  .player-now
+    a.player-track(href="/")
+      img(alt="" width="56" height="56" referrerpolicy="no-referrer")
+      span
+        strong
+        small
+    +playerControl("save", "circle-plus", "Thêm vào yêu thích")(aria-pressed="false")
+
+  .player-center
+    .player-controls
+      +playerControl("shuffle", "shuffle", "Phát ngẫu nhiên")(aria-pressed="false")
+      +playerControl("previous", "backward-step", "Bài trước")
+      +playerControl("play", "play", "Phát")
+      +playerControl("next", "forward-step", "Bài tiếp theo")
+      +playerControl("repeat", "repeat", "Bật lặp lại")(aria-pressed="false")
+    .player-timeline
+      span.player-time 0:00
+      input(type="range" min="0" max="100" value="0" step="0.1" aria-label="Tua bài hát" disabled)
+      span.player-duration 0:00
+
+  .player-tools
+    a.player-lyrics(aria-label="Lời bài hát" title="Lời bài hát")
+      i.fa-solid.fa-microphone-lines(aria-hidden="true")
+    +playerControl("queue", "list-ul", "Danh sách phát")(aria-expanded="false" aria-controls="play-queue")
+    .player-volume
+      +playerControl("mute", "volume-high", "Tắt tiếng")
+      input(type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Âm lượng")
+    +playerControl("close", "xmark", "Đóng trình phát")
+  #play-queue.player-queue(hidden)
+    h2 Danh sách phát
+    ol
+  .player-error(role="alert" hidden)
+.player-notice(role="status" hidden)

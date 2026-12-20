@@ -13,7 +13,7 @@ block main
                         p.home-subtitle Thu vien am nhac danh cho nguoi yeu giai dieu. Kham pha bai hat moi, chu de hot va nghe lien tuc khong ngung.
                         .home-actions
                             a.btn.btn-primary.home-btn(href="/topics") Kham pha chu de
-                            a.btn.btn-outline-light.home-btn(href="/songs") Nghe bai hat
+                            a.btn.btn-outline-light.home-btn(href="/topics#songs-title") Nghe bai hat
                         .home-stats
                             .home-stat
                                 strong 50K+
@@ -57,7 +57,7 @@ block main
             .home-section
                 .home-section-head
                     h2 Bai hat moi
-                    a(href="/songs") Xem tat ca
+                    a(href="/topics#songs-title") Xem tat ca
                 if songs && songs.length > 0
                     .home-grid.home-grid--songs
                         each song in songs

@@ -1,0 +1,199 @@
+.main-content {
+    padding: 0;
+    background: #121212;
+    border-radius: 12px;
+}
+
+.song-page {
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(#24354c, #121212 490px);
+    color: #fff;
+    font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+}
+
+.song-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #395369;
+}
+
+.song-backdrop {
+    position: absolute;
+    z-index: -2;
+    inset: -20%;
+    width: 140%;
+    height: 140%;
+    object-fit: cover;
+    filter: blur(64px) saturate(.85);
+    opacity: .78;
+}
+
+.song-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(#0002, #080a11a8);
+}
+
+.song-heading {
+    display: flex;
+    align-items: end;
+    gap: 26px;
+    padding-top: 34px;
+    padding-bottom: 26px;
+}
+
+.song-artwork {
+    width: clamp(176px, 18vw, 232px);
+    aspect-ratio: 1;
+    overflow: hidden;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: #252525;
+    border-radius: 7px;
+    box-shadow: 0 10px 38px #0006;
+    font-size: 44px;
+}
+
+.song-artwork img {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
+    border-radius: inherit;
+    min-height: 0;
+}
+
+.song-summary { min-width: 0; }
+.song-kind { font-size: 14px; font-weight: 600; }
+
+.song-summary h1 {
+    margin: 8px 0 22px;
+    font-size: clamp(44px, 6vw, 84px);
+    font-weight: 900;
+    letter-spacing: -.045em;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.song-summary h1.long-title { font-size: clamp(36px, 4.2vw, 60px); }
+.song-meta, .song-meta strong, .song-controls, .song-artist, .related-track, .related-track a {
+    display: flex;
+    align-items: center;
+}
+
+.song-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+    color: #f2f2f2;
+    font-size: 14px;
+}
+
+.song-meta > * + *::before { content: "•"; margin-right: 6px; }
+.song-meta strong { gap: 8px; }
+.song-meta img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.song-meta a, .related-track a { color: inherit; }
+
+.song-content { padding-bottom: 48px; }
+.song-controls { gap: 20px; padding: 24px 0 30px; }
+.song-page button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0;
+    min-width: 32px;
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    color: #c6c6c6;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.song-page button:hover { color: white; }
+.song-page :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.song-page button[aria-pressed="true"] { color: #1ed760; }
+.song-controls .song-save { font-size: 28px; }
+.song-controls .song-like span { font-size: 15px; font-weight: 600; }
+.song-controls .song-primary {
+    border-radius: 50%;
+    background: #1ed760;
+    color: #060606;
+    width: 56px;
+    height: 56px;
+    font-size: 23px;
+}
+
+.song-controls .song-primary:hover { background: #3be477; color: black; transform: scale(1.04); }
+.song-primary .fa-play { margin-left: 3px; }
+
+.song-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(210px, 1fr);
+    align-items: start;
+    gap: 7%;
+}
+
+.song-body section + section { margin-top: 32px; }
+.song-body h2 { font-size: 25px; font-weight: 800; letter-spacing: -.035em; margin: 0 0 14px; }
+.song-body p { color: #b3b3b3; overflow-wrap: anywhere; }
+.song-description p { white-space: pre-line; }
+.lyrics-lines p { margin: 0; font-weight: 600; line-height: 1.63; }
+.lyrics-lines .current-line { color: #1ed760; }
+.collapsed-lines p:nth-child(n+11) { display: none; }
+.song-lyrics button { font-size: 14px; font-weight: 700; color: #fff; }
+.song-lyrics button:hover { text-decoration: underline; }
+.song-artist { gap: 16px; padding: 10px 0; }
+.song-artist img, .song-artist > i {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 24px #0005;
+    display: grid;
+    place-items: center;
+    background: #282828;
+}
+
+.song-artist span { font-size: 14px; color: #b3b3b3; }
+.song-artist strong { display: block; font-size: 18px; overflow-wrap: anywhere; }
+.song-related h2 { margin-bottom: 4px; }
+.song-related > p { margin: 0 0 12px; font-size: 14px; }
+.related-track { gap: 12px; border-radius: 6px; padding: 8px 12px 8px 4px; }
+.related-track:hover, .related-track:focus-within { background: #ffffff10; }
+.related-track a { flex: 1; min-width: 0; gap: 14px; }
+.related-track img { width: 46px; height: 46px; border-radius: 4px; object-fit: cover; }
+.related-track a span { min-width: 0; }
+.related-track strong, .related-track small {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.related-track small { font-size: 14px; color: #b3b3b3; }
+.related-track [data-play] { font-size: 15px; }
+.related-track [data-play] i { display: none; }
+.related-track:is(:hover, :focus-within) [data-play] span, .related-track .playing span { display: none; }
+.related-track:is(:hover, :focus-within) [data-play] i, .related-track .playing i { display: inline; }
+.related-track .playing, .related-track .playing + a { color: #1ed760; }
+
+@media (max-width: 767px) {
+    .song-heading { flex-direction: column; align-items: stretch; gap: 18px; padding-top: 24px; }
+    .song-artwork { width: min(64vw, 268px); align-self: center; }
+    .song-summary h1, .song-summary h1.long-title { font-size: 35px; margin: 5px 0 14px; }
+    .song-meta { font-size: 13px; }
+    .song-controls { gap: 16px; padding: 18px 0; }
+    .song-controls .song-primary { height: 50px; width: 50px; }
+    .song-columns { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+    .song-artist { order: -1; }
+    .song-artist img, .song-artist > i { width: 56px; height: 56px; }
+    .song-body h2 { font-size: 22px; }
+    .related-track [data-play] span { display: none; }
+    .related-track [data-play] i { display: inline; }
+}

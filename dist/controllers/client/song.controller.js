@@ -61,41 +61,66 @@ const list = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     });
 });
 exports.list = list;
-const detail = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const slugSong = req.params.slugSong;
-    const song = yield songs_model_1.default.findOne({
-        slug: slugSong,
-        status: "active",
-        deleted: false
-    });
-    if (!song) {
-        res.status(404).send('Song not found');
-        return;
+const mediaUrl = (url) => (url || "").replace(/^http:\/\/res\.cloudinary\.com\//, "https://res.cloudinary.com/");
+function plainText(value = "") {
+    return value.replace(/<br\s*\/?>|<\/(?:div|p)>/gi, "\n")
+        .replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
+}
+const detail = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c;
+    try {
+        const active = { status: "active", deleted: false };
+        const song = yield songs_model_1.default.findOne(Object.assign(Object.assign({}, active), { slug: req.params.slugSong })).lean();
+        if (!song) {
+            res.status(404).send("Không tìm thấy bài hát.");
+            return;
+        }
+        const [topic, related] = yield Promise.all([
+            mongoose_1.default.isObjectIdOrHexString(song.topicId)
+                ? topic_model_1.default.findOne(Object.assign(Object.assign({}, active), { _id: song.topicId })).select("title slug").lean()
+                : null,
+            songs_model_1.default.find(Object.assign(Object.assign({}, active), { _id: { $ne: song._id }, audio: { $type: "string", $ne: "" } }))
+                .select("title avatar audio slug singerId topicId lyrics")
+                .sort({ listen: -1, _id: -1 }).limit(8).lean()
+        ]);
+        related.sort((a, b) => Number(b.topicId === song.topicId) - Number(a.topicId === song.topicId));
+        const songs = [song, ...related];
+        const ids = songs.map(item => item.singerId).filter(mongoose_1.default.isObjectIdOrHexString);
+        const singers = yield singer_model_1.default.find(Object.assign(Object.assign({}, active), { _id: { $in: ids } })).select("fullName avatar").lean();
+        const byId = new Map(singers.map(item => [String(item._id), item]));
+        const favorites = new Set(((_b = (_a = res.locals.user) === null || _a === void 0 ? void 0 : _a.favoriteMusic) === null || _b === void 0 ? void 0 : _b.map(String)) || []);
+        const tracks = songs.map(item => {
+            var _a, _b;
+            return ({
+                id: String(item._id),
+                title: item.title,
+                url: "/songs/detail/" + item.slug,
+                artist: ((_a = byId.get(String(item.singerId))) === null || _a === void 0 ? void 0 : _a.fullName) || "Nghệ sĩ chưa cập nhật",
+                cover: mediaUrl(item.avatar),
+                audio: mediaUrl(item.audio),
+                hasLyrics: !!((_b = item.lyrics) === null || _b === void 0 ? void 0 : _b.trim()),
+                favorite: favorites.has(String(item._id))
+            });
+        });
+        const lyrics = plainText(song.lyrics || "").split(/\r?\n/).map(line => {
+            const stamp = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]/);
+            return {
+                time: stamp ? Number(stamp[1]) * 60 + Number(stamp[2]) : null,
+                text: line.replace(/^(?:\[[^\]]+\])+\s*/, "").trim()
+            };
+        }).filter(line => line.text);
+        res.render("client/pages/songs/detail", {
+            pageTitle: tracks[0].title + " • " + tracks[0].artist,
+            tracks, topic, lyrics,
+            artistPhoto: mediaUrl((_c = byId.get(String(song.singerId))) === null || _c === void 0 ? void 0 : _c.avatar),
+            description: plainText(song.description || ""),
+            listens: song.listen || 0,
+            likes: song.like || 0
+        });
     }
-    const singer = yield singer_model_1.default.findOne({
-        _id: song.singerId,
-        status: "active",
-        deleted: false
-    }).select("fullName");
-    const topic = yield topic_model_1.default.findOne({
-        _id: song.topicId,
-        status: "active",
-        deleted: false
-    }).select("title");
-    const userId = req.cookies.tokenUser;
-    const user = yield user_model_1.default.findOne({ tokenUser: userId });
-    if (user && user.favoriteMusic.includes(song._id)) {
-        song.isFavoriteSong = true;
+    catch (error) {
+        next(error);
     }
-    else {
-        song.isFavoriteSong = false;
-    }
-    res.render("client/pages/songs/detail", {
-        pageTitle: "Chi tiết bài hát",
-        song,
-        singer,
-        topic
-    });
 });
 exports.detail = detail;
 const like = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
