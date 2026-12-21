@@ -1,0 +1,38 @@
+button.library-shade(type="button" tabindex="-1" aria-label="Đóng thư viện")
+aside#library.library(aria-label="Thư viện của bạn" data-listener=user ? String(user._id) : "")
+  .library-head
+    button.library-toggle(type="button" aria-expanded="true" aria-controls="library-content" title="Thu gọn thư viện" aria-label="Thu gọn thư viện")
+      svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true")
+        path(d="M3 3v18M9 3v18M15 3l6 18")
+      span Thư viện
+    button.library-create(type="button" data-list-create aria-label="Tạo playlist" title="Tạo playlist")
+      i.fa-solid.fa-plus(aria-hidden="true")
+      span Tạo
+    button.library-close(type="button" aria-label="Đóng thư viện")
+      i.fa-solid.fa-xmark(aria-hidden="true")
+  #library-content
+    .library-tools
+      .library-chips(role="group" aria-label="Lọc thư viện")
+        button(type="button" data-filter="list" aria-pressed="false") Playlist
+        button(type="button" data-filter="artist" aria-pressed="false") Nghệ sĩ
+      .library-search
+        label
+          i.fa-solid.fa-magnifying-glass(aria-hidden="true")
+          input(type="search" placeholder="Tìm trong thư viện" aria-label="Tìm trong thư viện" autocomplete="off")
+        button(type="button" data-sort aria-pressed="false" title="Sắp xếp theo tên" aria-label="Sắp xếp theo tên")
+          i.fa-solid.fa-arrow-down-a-z(aria-hidden="true")
+    .library-scroll
+      .library-items(data-loaded=Array.isArray(artists) ? "yes" : "no")
+        include library-items.pug
+      p.library-empty(hidden role="status") Không tìm thấy kết quả.
+    .library-resize(tabindex="0" role="separator" aria-label="Độ rộng thư viện" aria-orientation="vertical" aria-valuemin="260" aria-valuemax="440" aria-valuenow="310")
+dialog.list-dialog(aria-labelledby="list-title")
+  button.dialog-close(type="button" aria-label="Đóng")
+    i.fa-solid.fa-xmark(aria-hidden="true")
+  h2#list-title
+  .dialog-choices
+  form
+    label(for="list-name") Tên playlist
+    input#list-name(maxlength="80" required autocomplete="off" placeholder="Ví dụ: Chill cuối tuần")
+    p.dialog-message(role="alert")
+    button.dialog-submit(type="submit") Tạo playlist

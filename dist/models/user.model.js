@@ -24,6 +24,12 @@ const userSchema = new mongoose_1.default.Schema({
             type: mongoose_1.default.Schema.Types.ObjectId,
             ref: "Song"
         }],
+    recentMusic: [{ type: mongoose_1.default.Schema.Types.ObjectId, ref: "Song" }],
+    playlists: [{
+            name: { type: String, required: true, trim: true, maxlength: 80 },
+            pinned: { type: Boolean, default: false },
+            songs: [{ type: mongoose_1.default.Schema.Types.ObjectId, ref: "Song" }]
+        }],
     deleted: {
         type: Boolean,
         default: false

@@ -1,0 +1,39 @@
+- const lists = Array.from(user && user.playlists || []).reverse().sort((a,b) => Number(b.pinned) - Number(a.pinned))
+- const count = user && user.favoriteMusic ? user.favoriteMusic.length : 0
+a.library-item(data-kind="list" data-name="Bài hát yêu thích" href=user ? "/favorite-songs" : "/user/login" title="Bài hát yêu thích")
+  span.lib-cover.is-liked
+    i.fa-solid.fa-heart
+  span.lib-name
+    strong Bài hát yêu thích
+    small
+      i.fa-solid.fa-thumbtack
+      = user ? "Playlist • " + count + " bài hát" : "Đăng nhập để lưu nhạc"
+if user
+  a.library-item(data-kind="list" data-name="Nghe gần đây" href="/library/recent" title="Nghe gần đây")
+    span.lib-cover.is-recent
+      i.fa-solid.fa-clock-rotate-left
+    span.lib-name
+      strong Nghe gần đây
+      small Lịch sử nghe
+each list in lists
+  .library-item(data-kind="list" data-name=list.name data-list-id=list._id data-pinned=list.pinned ? "true" : "false")
+    a.lib-target(href="/library/playlist/" + list._id title=list.name)
+      span.lib-cover.is-list
+        i.fa-solid.fa-music
+      span.lib-name
+        strong= list.name
+        small
+          if list.pinned
+            i.fa-solid.fa-thumbtack
+          | Playlist • #{list.songs.length} bài hát
+    button(type="button" data-pin=list._id aria-pressed=list.pinned ? "true" : "false" title=list.pinned ? "Bỏ ghim" : "Ghim playlist" aria-label=(list.pinned ? "Bỏ ghim " : "Ghim ") + list.name)
+      i.fa-solid.fa-thumbtack
+each artist in (artists || [])
+  a.library-item(data-kind="artist" data-name=artist.name href="/library/artist/" + artist.id title=artist.name)
+    span.lib-cover.is-artist
+      = Array.from(artist.name)[0]
+      if artist.photo || artist.cover
+        img(src=artist.photo || artist.cover data-fallback=artist.cover alt="" referrerpolicy="no-referrer" loading="lazy")
+    span.lib-name
+      strong= artist.name
+      small Nghệ sĩ

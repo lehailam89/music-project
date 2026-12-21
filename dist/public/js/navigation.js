@@ -1,6 +1,6 @@
 // Keep the audio element mounted. Only library pages using the shared layout
 // participate. Authentication, downloads and external links stay native.
-const internalRoute = /^\/(?:topics\/?|songs\/(?:detail\/)?[^/]+\/?|favorite-songs\/?|search\/result|user\/(?:info|edit))?$/;
+const internalRoute = /^\/(?:topics\/?|songs\/(?:detail\/)?[^/]+\/?|library\/(?:recent|(?:artist|playlist)\/[^/]+)\/?|favorite-songs\/?|search\/result|user\/(?:info|edit))?$/;
 
 function scrollToTarget(url, top) {
   const target = url.hash && document.getElementById(url.hash.slice(1));
@@ -38,13 +38,17 @@ export function enableNavigation(mountPage, notify) {
       });
       if (response.status === 401) {
         if (restore) history.replaceState({ top: window.scrollY }, "", currentPath);
-        return notify("Hãy đăng nhập để xem bài hát yêu thích.");
+        return notify("Hãy đăng nhập để mở thư viện.");
       }
       if (!response.ok) throw new Error("Cannot load page");
       const page = new DOMParser().parseFromString(await response.text(), "text/html");
       if (controller.signal.aborted) return;
       if (response.redirected) url = new URL(response.url);
       if (!page.querySelector(".music-player") || !page.querySelector("main.main-content")) {
+        location.assign(url);
+        return;
+      }
+      if (page.querySelector(".library")?.dataset.listener !== document.querySelector(".library")?.dataset.listener) {
         location.assign(url);
         return;
       }
@@ -103,4 +107,5 @@ export function enableNavigation(mountPage, notify) {
       visit(new URL(location.href), { restore: true, top: event.state?.top || 0 });
     }
   });
+  return visit;
 }

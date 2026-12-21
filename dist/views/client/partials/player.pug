@@ -33,6 +33,13 @@ aside.music-player(aria-label="Trình phát nhạc" hidden)
       input(type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Âm lượng")
     +playerControl("close", "xmark", "Đóng trình phát")
   #play-queue.player-queue(hidden)
+    .queue-heading
+      h2 Đang phát
+      +playerControl("hide-queue", "xmark", "Đóng danh sách phát")
+    a.queue-current
+      img(alt="" referrerpolicy="no-referrer")
+      strong
+      small
     h2 Danh sách phát
     ol
   .player-error(role="alert" hidden)

@@ -17,13 +17,15 @@ header.header
         .inner-list
     .header-actions
       nav.inner-menu(aria-label="Điều hướng chính")
+        button.mobile-library(type="button" aria-label="Mở thư viện" aria-expanded="false" aria-controls="library")
+          i.fa-solid.fa-layer-group(aria-hidden="true")
         a.menu-shortcut(href="/" aria-label="Trang chủ")
           i.fa-solid.fa-house(aria-hidden="true")
           span Trang chủ
         a.menu-shortcut(href="/topics" aria-label="Chủ đề")
           i.fa-solid.fa-music(aria-hidden="true")
           span Chủ đề
-        a.menu-shortcut(href="/favorite-songs" aria-label="Bài hát yêu thích")
+        a.menu-shortcut(href=user ? "/favorite-songs" : "/user/login" aria-label="Bài hát yêu thích")
           i.fa-solid.fa-heart(aria-hidden="true")
           span Bài hát yêu thích
         if user

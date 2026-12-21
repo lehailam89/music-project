@@ -154,9 +154,11 @@ export const like = async (req: Request, res: Response) => {
 export const favorite = async (req: Request, res: Response) => {
     const idSong: string = req.params.idSong;
     const typeFavorite: string = req.params.typeFavorite;
-    const userId = req.cookies.tokenUser;
-
-    const user = await User.findOne({ tokenUser: userId });
+    if (!res.locals.user) {
+        res.sendStatus(401);
+        return;
+    }
+    const user = await User.findOne({ _id: res.locals.user._id, deleted: false, status: "active" });
 
     if (!user) {
         res.status(401).send('User not found');

@@ -151,8 +151,11 @@ exports.like = like;
 const favorite = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const idSong = req.params.idSong;
     const typeFavorite = req.params.typeFavorite;
-    const userId = req.cookies.tokenUser;
-    const user = yield user_model_1.default.findOne({ tokenUser: userId });
+    if (!res.locals.user) {
+        res.sendStatus(401);
+        return;
+    }
+    const user = yield user_model_1.default.findOne({ _id: res.locals.user._id, deleted: false, status: "active" });
     if (!user) {
         res.status(401).send('User not found');
         return;

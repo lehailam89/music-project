@@ -2,9 +2,12 @@ import { mountTopics } from "./topics.js";
 import { mountProfile } from "./profile.js";
 import { mountPlayerPage, notify } from "./player.js";
 import { enableNavigation } from "./navigation.js";
+import { enableLibrary, mountLibraryPage } from "./library.js";
 
 const backToTop = document.querySelector(".back-to-top");
 if (backToTop) {
+  // Keep fixed positioning independent of the resizable content container.
+  document.body.append(backToTop);
   const page = document.scrollingElement || document.documentElement;
   const updateProgress = () => {
     const distance = page.scrollHeight - page.clientHeight;
@@ -48,6 +51,7 @@ function mountPage() {
 
   if (document.querySelector(".profile")) mountProfile();
   if (document.querySelector(".browse")) mountTopics();
+  mountLibraryPage();
   mountPlayerPage();
 }
 
@@ -88,5 +92,6 @@ document.addEventListener("click", event => {
   if (!event.target.closest(".box-search")) document.querySelector(".inner-suggest")?.classList.remove("show");
 });
 
+const visit = enableNavigation(mountPage, notify);
+enableLibrary(visit, notify);
 mountPage();
-enableNavigation(mountPage, notify);

@@ -34,6 +34,8 @@ block main
           i.fa-solid.fa-play(aria-hidden="true")
         button.song-save(type="button" button-favorite=track.id aria-label="Thêm vào yêu thích" title="Thêm vào yêu thích")
           i.fa-solid.fa-circle-plus(aria-hidden="true")
+        button(type="button" data-list-add=track.id aria-label="Thêm vào playlist" title="Thêm vào playlist")
+          i.fa-solid.fa-list-ul(aria-hidden="true")
         button.song-like(type="button" button-like=track.id aria-pressed="false" title="Thích bài hát")
           i.fa-regular.fa-thumbs-up(aria-hidden="true")
           span #{likes} thích

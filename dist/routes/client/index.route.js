@@ -6,8 +6,10 @@ const favorite_song_route_1 = require("./favorite-song.route");
 const search_route_1 = require("./search.route");
 const user_route_1 = require("./user.route");
 const home_route_1 = require("./home.route");
+const library_route_1 = require("./library.route");
 const clientRoutes = (app) => {
     app.get(`/`, home_route_1.homeRoutes);
+    app.use("/library", library_route_1.libraryRoutes);
     app.use(`/topics`, topic_route_1.topicRoutes);
     app.use(`/songs`, song_route_1.songRoutes);
     app.use(`/favorite-songs`, favorite_song_route_1.favoriteSongRoutes);

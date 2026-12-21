@@ -1,0 +1,48 @@
+extends ../../layouts/default.pug
+
+block main
+  article.collection(data-tracks=tracks data-kind=kind data-list=list && list._id)
+    .collection-hero
+      .collection-art.lib-cover(class="is-" + (kind === "favorites" ? "liked" : kind))
+        i(class="fa-solid fa-" + ({ favorites: "heart", artist: "user", playlist: "music", recent: "clock-rotate-left" })[kind])
+        - const cover = tracks[0] && tracks[0].cover
+        if kind === "artist" && (portrait || cover)
+          img(src=portrait || cover data-fallback=cover alt="" referrerpolicy="no-referrer")
+        else if kind === "playlist" && cover
+          img(src=cover alt="")
+      .collection-caption
+        span= kind === "artist" ? "Nghệ sĩ" : kind === "recent" ? "Lịch sử nghe" : "Playlist"
+        h1= pageTitle
+        span #{tracks.length} bài hát
+    .collection-body
+      .collection-actions
+        if tracks.length
+          button.round-play(type="button" data-play=tracks[0].id aria-label="Phát")
+            i.fa-solid.fa-play
+        if list
+          button(type="button" data-list-rename=list._id) Đổi tên
+          button(type="button" data-list-delete=list._id) Xóa playlist
+        if kind === "recent" && tracks.length
+          button(type="button" data-clear-history) Xóa lịch sử
+      if tracks.length
+        each song in tracks
+          .collection-track
+            button(type="button" data-play=song.id aria-label="Phát " + song.title)
+              i.fa-solid.fa-play
+            a(href=song.url)
+              if song.cover
+                img(src=song.cover alt="" loading="lazy")
+              span
+                strong= song.title
+                small= song.artist
+            button(type="button" button-favorite=song.id title="Yêu thích" aria-label="Yêu thích")
+              i.fa-solid.fa-circle-plus
+            if list
+              button(type="button" data-list-remove=song.id title="Xóa khỏi playlist" aria-label="Xóa khỏi playlist")
+                i.fa-solid.fa-minus
+            else
+              button(type="button" data-list-add=song.id title="Thêm vào playlist" aria-label="Thêm vào playlist")
+                i.fa-solid.fa-list-ul
+      else
+        p= kind === "playlist" ? "Dùng nút + bên cạnh bài hát để thêm vào playlist này." : "Chưa có bài hát ở đây."
+      a.collection-discover(href="/") Khám phá nhạc

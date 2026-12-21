@@ -18,6 +18,7 @@ let lyricLines = [];
 let activeLine;
 let order = 0;
 let started = false;
+let recorded;
 
 export function notify(message) {
   clearTimeout(noticeTimeout);
@@ -115,6 +116,7 @@ async function toggleFavorite(id, saved) {
     if (response.status === 401) return notify("Hãy đăng nhập để lưu bài hát.");
     if (!response.ok || (await response.json()).code !== 200) throw new Error();
     setFavorite(id, !saved);
+    document.dispatchEvent(new CustomEvent("favorite-change", { detail: { id, saved: !saved } }));
     notify(saved ? "Đã xóa khỏi bài hát yêu thích" : "Đã thêm vào bài hát yêu thích");
   } catch {
     notify("Chưa thể cập nhật bài hát yêu thích.");
@@ -141,10 +143,18 @@ async function toggleLike(button) {
 
 function openQueue(open) {
   queuePanel.hidden = !open;
+  document.documentElement.classList.toggle("queue-open", open);
   control("queue").setAttribute("aria-expanded", String(open));
 }
 
 function drawQueue() {
+  const featured = queuePanel.querySelector(".queue-current");
+  featured.href = current.url;
+  const art = featured.querySelector("img");
+  art.hidden = !current.cover;
+  if (current.cover) art.src = current.cover;
+  featured.querySelector("strong").textContent = current.title;
+  featured.querySelector("small").textContent = current.artist;
   const rows = queue.map(track => {
     const li = document.createElement("li");
     const button = document.createElement("button");
@@ -225,9 +235,10 @@ function select(track, autoplay) {
   if (autoplay) play();
 }
 
-function startFromPage(track, autoplay) {
+function startFromPage(track, autoplay, group) {
   closed = false;
-  playlist = [track, ...pageTracks.filter(item => item !== track)];
+  playlist = group ? [...group.querySelectorAll("[data-play]")].map(button =>
+    pageTracks.find(item => item.id === button.dataset.play)) : [track, ...pageTracks.filter(item => item !== track)];
   arrangeTracks(track);
   select(track, autoplay);
 }
@@ -270,6 +281,10 @@ function cycleRepeat() {
 
 const actions = {
   play: toggle,
+  "hide-queue": () => {
+    openQueue(false);
+    control("queue").focus();
+  },
   close: closePlayer,
   queue: () => openQueue(queuePanel.hidden),
   next: () => skip(1),
@@ -290,14 +305,14 @@ const actions = {
 
 document.addEventListener("click", event => {
   const target = event.target;
-  if (!queuePanel.hidden && !target.closest("#play-queue, [data-control=queue]")) openQueue(false);
+  if (!queuePanel.hidden && window.innerWidth < 1280 && !target.closest("#play-queue, [data-control=queue]")) openQueue(false);
   const button = target.closest("[data-control], [data-play], [button-favorite], [button-like], [data-share], [data-expand]");
   if (!button) return;
   if (button.dataset.control) return actions[button.dataset.control]();
   if (button.dataset.play) {
     const track = pageTracks.find(item => item.id === button.dataset.play);
     if (track.id === current?.id) toggle();
-    else startFromPage(track, true);
+    else startFromPage(track, true, button.closest("[data-track-group]"));
   } else if (button.hasAttribute("button-favorite")) {
     toggleFavorite(button.getAttribute("button-favorite"), button.classList.contains("active"));
   } else if (button.hasAttribute("button-like")) {
@@ -338,6 +353,11 @@ audio.addEventListener("play", () => {
   started = true;
   updatePlayback();
 });
+audio.addEventListener("playing", () => {
+  if (!current || recorded === order || !document.querySelector(".library")?.dataset.listener) return;
+  recorded = order;
+  fetch("/library/recent/" + current.id, { method: "PATCH" }).catch(() => {});
+});
 audio.addEventListener("pause", updatePlayback);
 audio.addEventListener("error", () => {
   if (current) showError("Không tải được âm thanh. Bạn có thể chuyển sang bài khác.");
@@ -356,11 +376,11 @@ audio.addEventListener("ended", () => {
 });
 
 export function mountPlayerPage() {
-  openQueue(false);
-  const page = document.querySelector(".song-page");
+  if (window.innerWidth < 1280) openQueue(false);
+  const page = document.querySelector("main [data-tracks]");
   pageTracks = page ? JSON.parse(page.dataset.tracks) : [];
   lyricLines = Array.from(document.querySelectorAll(".lyrics-lines [data-time]"));
-  if (page && !closed && !started && current?.id !== pageTracks[0].id) {
+  if (page?.classList.contains("song-page") && !closed && !started && current?.id !== pageTracks[0].id) {
     startFromPage(pageTracks[0], false);
   }
   for (const track of pageTracks) setFavorite(track.id, track.favorite);
